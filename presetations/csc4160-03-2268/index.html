@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+    <title></title>
+    <link rel="stylesheet" href="dist/reveal.css" />
+    <link rel="stylesheet" href="dist/theme/black.css" id="theme" />
+    <link rel="stylesheet" href="plugin/highlight/zenburn.css" />
+	<link rel="stylesheet" href="css/layout.css" />
+	<link rel="stylesheet" href="plugin/customcontrols/style.css">
+
+
+    <link rel="stylesheet" href="css/navy-gold-slides.css" />
+
+    <script defer src="dist/fontawesome/all.min.js"></script>
+
+	<script type="text/javascript">
+		var forgetPop = true;
+		function onPopState(event) {
+			if(forgetPop){
+				forgetPop = false;
+			} else {
+				parent.postMessage(event.target.location.href, "app://obsidian.md");
+			}
+        }
+		window.onpopstate = onPopState;
+		window.onmessage = event => {
+			if(event.data == "reload"){
+				window.document.location.reload();
+			}
+			forgetPop = true;
+		}
+
+		function fitElements(){
+			const itemsToFit = document.getElementsByClassName('fitText');
+			for (const item in itemsToFit) {
+				if (Object.hasOwnProperty.call(itemsToFit, item)) {
+					var element = itemsToFit[item];
+					fitElement(element,1, 1000);
+					element.classList.remove('fitText');
+				}
+			}
+		}
+
+		function fitElement(element, start, end){
+
+			let size = (end + start) / 2;
+			element.style.fontSize = `${size}px`;
+
+			if(Math.abs(start - end) < 1){
+				while(element.scrollHeight > element.offsetHeight){
+					size--;
+					element.style.fontSize = `${size}px`;
+				}
+				return;
+			}
+
+			if(element.scrollHeight > element.offsetHeight){
+				fitElement(element, start, size);
+			} else {
+				fitElement(element, size, end);
+			}		
+		}
+
+
+		document.onreadystatechange = () => {
+			fitElements();
+			if (document.readyState === 'complete') {
+				if (window.location.href.indexOf("?export") != -1){
+					parent.postMessage(event.target.location.href, "app://obsidian.md");
+				}
+				if (window.location.href.indexOf("print-pdf") != -1){
+					let stateCheck = setInterval(() => {
+						clearInterval(stateCheck);
+						window.print();
+					}, 250);
+				}
+			}
+	};
+
+
+        </script>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides"><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+# CSC 4160 Design Presentation
+
+*Topic*: Automated Refactorings in IDEs
+
+CSC 4160
+
+Arjan Ellingson
+
+30 November 2026
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## Agenda
+
+* [Agenda](#/1)
+* [Definition](#/2)
+* [History](#/3)
+* [Simple to Complex](#/4)
+* [Potential Capstone Applications](#/5)
+* [Summary](#/6)
+* [Sources & References](#/7)
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## Definition
+From Martin Fowler's Book<sup id="fnref:1" role="doc-noteref">1</sup>
+> noun: a change made to the internal structure of software to make it easier to understand and cheaper to modify without changing its observable behavior;
+> 
+> verb: to restructure software by applying a series of refactorings without changing its observable behavior.
+> 
+Focus on VSCode, the most popular IDE.
+
+VSCode offers many options of refactorings, commonly available by right click or `CMD/Ctrl+Shift+P`.
+
+
+<div class="footnotes" role="doc-endnotes">
+<ol>
+</ol>
+</div>
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## History
+
+Bill Opdyke and Ralph Johnson (University of Illinois) coined the term refactoring in a 1990 paper<sup id="fnref:2" role="doc-noteref">1</sup>, with a thesis on automation and based on AST mapping rules<sup id="fnref:3" role="doc-noteref">2</sup>.
+
+Martin Fowler became the prominent figure on refactoring ideas with his website and book, *[Refactoring](https://martinfowler.com/books/refactoring.html)*, now in its `$2^{nd}$` edition (with Kent Beck). 
+
+Now: **command-line** tools ESLint, Prettier (styling), IDE settings on autosave
+
+<div class="footnotes" role="doc-endnotes">
+<ol>
+</ol>
+</div>
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## Simple to Complex
+1. Rename Symbol (`F2`)
+2. `Right-Click` `$\rightarrow$` `Refactor...`
+3. Organize imports (more on this in coming slide) [`Option/Alt+Shift+O`]
+4. Extract <Method, Variable> etc. : take out of existing file into isolated file
+5. (hundreds more...)
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## Demo 
+- [LINK TO COMMIT BEFORE REFACTOR](https://github.com/aselling-us/aselling.us/blob/6ec9d98c33eab214c7b43fed39b4c9411f1f8d08/src/routes/blog/+page.svelte)
+- [LINK TO COMMIT AFTER REFACTOR](https://github.com/aselling-us/aselling.us/blob/3a9970aea637b7f59e45082867aeb3ec6fe389be/src/components/PostEditor.svelte)
+
+- show live demo  (organize imports, extract 307-339, show pros and flaws)
+-
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## Potential Capstone Applications
+
+- *FORMATTING* In command-palette / Preferences: Open User Settings (JSON), 
+```
+{
+  // ... existing ... ,
+  "files.autoSave": "onFocusChange", // instead of After Delay
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "always", // OR explicit for on manual save only
+    "source.addMissingImports": "always"
+	  },
+	"source.fixAll": "always"
+}
+```
+
+And e*nforcing correct builds*: for `tsconfig.json`, (and see also: VSCodes problems tab)
+
+```
+// run npm run check or npx svelte-check --tsconfig ./tsconfig.json
+{
+"extends": "$app/tsconfig", //OR "./.svelte-kit/tsconfig.json"
+"compilerOptions": {
+	"strict": true,
+	"noUnusedLocals": true, // NEW: 
+	"noUnusedParameters": true // NEW
+},
+"include": ["src", "vite.config.ts"]
+}
+```
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+## Summary
+
+- Refactoring is a form of restructuring (manual *CI*) that makes the code simpler and easier to maintain without changing what the program actually does.
+- Function names, new files/folders, removing dead code, decoupling large files.
+- Especially helpful in code migration
+</div></script></section><section  data-markdown><script type="text/template"><!-- .slide: class="has-dark-background drop" data-background-color="#0b132b" -->
+<div class="" style="position: absolute; left: 0px; top: 0px; height: 700px; width: 960px; min-height: 700px; display: flex; flex-direction: column; align-items: center; justify-content: center" absolute="true">
+
+##  Sources & References
+
+- DOCS ON USER SETTINGS: https://code.visualstudio.com/docs/editing/refactoring
+- https://refactoring.com/catalog/
+
+And footnotes,
+
+
+
+
+
+
+
+<div class="footnotes" role="doc-endnotes">
+<ol>
+<li id="fn:1" role="doc-endnote" class="footnote"><p>
+
+https://refactoring.com/
+
+</p></li><li id="fn:2" role="doc-endnote" class="footnote"><p>
+
+https://agilealliance.org/glossary/refactoring/
+
+</p></li><li id="fn:3" role="doc-endnote" class="footnote"><p>
+
+https://www.laputan.org/pub/papers/opdyke-thesis.pdf
+
+</p></li></ol>
+</div>
+</div></script></section></div>
+    </div>
+
+    <script src="dist/reveal.js"></script>
+
+    <script src="plugin/markdown/markdown.js"></script>
+    <script src="plugin/highlight/highlight.js"></script>
+    <script src="plugin/zoom/zoom.js"></script>
+    <script src="plugin/notes/notes.js"></script>
+    <script src="plugin/math/math.js"></script>
+	<script src="plugin/mermaid/mermaid.js"></script>
+	<script src="plugin/chart/chart.min.js"></script>
+	<script src="plugin/chart/plugin.js"></script>
+	<script src="plugin/customcontrols/plugin.js"></script>
+
+    <script>
+      function extend() {
+        var target = {};
+        for (var i = 0; i < arguments.length; i++) {
+          var source = arguments[i];
+          for (var key in source) {
+            if (source.hasOwnProperty(key)) {
+              target[key] = source[key];
+            }
+          }
+        }
+        return target;
+      }
+
+	  function isLight(color) {
+		let hex = color.replace('#', '');
+
+		// convert #fff => #ffffff
+		if(hex.length == 3){
+			hex = `${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`;
+		}
+
+		const c_r = parseInt(hex.substr(0, 2), 16);
+		const c_g = parseInt(hex.substr(2, 2), 16);
+		const c_b = parseInt(hex.substr(4, 2), 16);
+		const brightness = ((c_r * 299) + (c_g * 587) + (c_b * 114)) / 1000;
+		return brightness > 155;
+	}
+
+	var bgColor = getComputedStyle(document.documentElement).getPropertyValue('--r-background-color').trim();
+	var isLight = isLight(bgColor);
+
+	if(isLight){
+		document.body.classList.add('has-light-background');
+	} else {
+		document.body.classList.add('has-dark-background');
+	}
+
+      // default options to init reveal.js
+      var defaultOptions = {
+        controls: true,
+        progress: true,
+        history: true,
+        center: true,
+        transition: 'default', // none/fade/slide/convex/concave/zoom
+        plugins: [
+          RevealMarkdown,
+          RevealHighlight,
+          RevealZoom,
+          RevealNotes,
+          RevealMath.MathJax3,
+		  RevealMermaid,
+		  RevealChart,
+		  RevealCustomControls,
+        ],
+
+
+    	allottedTime: 120 * 1000,
+
+		mathjax3: {
+			mathjax: 'plugin/math/mathjax/tex-mml-chtml.js',
+		},
+		markdown: {
+		  gfm: true,
+		  mangle: true,
+		  pedantic: false,
+		  smartLists: false,
+		  smartypants: false,
+		},
+
+		mermaid: {
+			theme: isLight ? 'default' : 'dark',
+		},
+
+		customcontrols: {
+			controls: [
+			]
+		},
+      };
+
+      // options from URL query string
+      var queryOptions = Reveal().getQueryHash() || {};
+
+      var options = extend(defaultOptions, {"width":960,"height":700,"margin":0.04,"controls":true,"progress":true,"slideNumber":true,"overview":"[[(O) Capstone]]","transition":"slide","transitionSpeed":"default"}, queryOptions);
+    </script>
+
+    <script>
+      Reveal.initialize(options);
+    </script>
+  </body>
+
+  <!-- created with Advanced Slides -->
+</html>
